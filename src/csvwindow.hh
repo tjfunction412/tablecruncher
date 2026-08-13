@@ -146,6 +146,8 @@ private:
 	My_Toolbar *toolbar;
 	Fl_Box *statusbar;
 	Fl_Button *typeButton;
+	Fl_Button *fitContentButton;							// toolbar button: fit all columns to content
+	Fl_Button *fitWindowButton;								// toolbar button: fit all columns to window width
 	std::string name = "";									// name of this window: "Empty N" or filename of opened file
 	std::string displayName = "";							// displayed name of this window: like `name`
 	std::string path = "";									// Full path of the opened file

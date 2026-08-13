@@ -258,6 +258,9 @@ void CsvWindow::create(int createdWindowCount) {
 	toolbar->AddButton("Delete Column(s)", delColPng, &CsvApplication::delColsCB, win, iconSize+iconPadding);
 	toolbar->AddButton("Delete Row(s)", delRowPng, &CsvApplication::delRowsCB, win, iconSize+iconPadding);
 	toolbar->AddButton("", separatorPng, NULL, NULL, iconSize+iconPadding);
+	fitContentButton = toolbar->AddButton("Fit Columns to Content", NULL, &CsvApplication::fitColumnsToContentCB, win, 40, "Fit", 12);
+	fitWindowButton  = toolbar->AddButton("Fit Columns to Window (fill width)", NULL, &CsvApplication::arrangeColumnsCB, win, 40, "Fill", 12);
+	toolbar->AddButton("", separatorPng, NULL, NULL, iconSize+iconPadding);
 	typeButton = toolbar->AddButton(typeButtonString.c_str(), NULL, &CsvApplication::setCsvPropertiesCB, grid);
 	typeButton->labelsize(10);
 	toolbar->AddButton("", separatorPng, NULL, NULL, iconSize+iconPadding);
@@ -613,6 +616,8 @@ void CsvWindow::showInfoWindow() {
 void CsvWindow::applyTheme() {
 	if( getWindowSlotUsed() ) {
 		typeButton->labelcolor(ColorThemes::getColor(app.getTheme(), "toolbar_text"));
+		fitContentButton->labelcolor(ColorThemes::getColor(app.getTheme(), "toolbar_text"));
+		fitWindowButton->labelcolor(ColorThemes::getColor(app.getTheme(), "toolbar_text"));
 		showHeaderCheckbox->color(ColorThemes::getColor(app.getTheme(), "toolbar_bg"));
 		showHeaderCheckbox->labelcolor(ColorThemes::getColor(app.getTheme(), "toolbar_text"));
 		showHeaderCheckbox->selection_color(ColorThemes::getColor(app.getTheme(), "header_button_on"));

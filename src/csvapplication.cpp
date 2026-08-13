@@ -2797,6 +2797,16 @@ void CsvApplication::switchHeaderRowCB(Fl_Widget *, void *) {
 }
 
 
+// Fit every column to the width of its own content (may overflow the window into a horizontal
+// scroll). This is distinct from arrangeColumnsCB(), which scales columns proportionally to fill
+// the window width.
+void CsvApplication::fitColumnsToContentCB(Fl_Widget *, void *) {
+	int winIndex = app.getTopWindow();
+	windows[winIndex].grid->autofitAllColumns();
+	Fl::check();
+}
+
+
 void CsvApplication::arrangeColumnsCB(Fl_Widget *, void *) {
    	int winIndex = app.getTopWindow();
     int all_columns_width = 0;                      	// Sum of the width of all columns (in pixels)

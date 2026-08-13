@@ -207,6 +207,7 @@ public:
 	static void mergeColumn_Cancel_CB(Fl_Widget *widget, void *data);
 	static void switchHeaderRowCB(Fl_Widget *, void *);
     static void arrangeColumnsCB(Fl_Widget *, void *);
+    static void fitColumnsToContentCB(Fl_Widget *, void *);
 	static void aboutCB(Fl_Widget *, void *);
 	void changeFontSize(int changeMode);
 	void setUndoMenuItem(bool );

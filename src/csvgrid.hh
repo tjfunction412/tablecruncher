@@ -66,7 +66,9 @@ public:
 	void moveSelection(int rows, int cols);				// moves the selection (e.g. after inserting rows or cols)
 	void selectAll();									// deletes the content of the selected cells
 	int handle(int);
-    int innerWidth();                                   // return the inner width of the table grid 
+    int innerWidth();                                   // return the inner width of the table grid
+	void autofitColumn(int C);							// size one column to fit its (sampled) content, then redraw
+	void autofitAllColumns();							// size every column to fit its content, then redraw
 	
 
 protected:
@@ -92,8 +94,9 @@ private:
 	bool deletionHighlight = false;						// show deletion highlight
 	
 	void setValueHide(bool save=true);					// writes the entered string back to the dataTable (if save is true) and hides the input
-	void startEditing(int R, int C);					
+	void startEditing(int R, int C);
 	void doneEditing(bool save=true);
+	int autofitWidth(int C);							// computes the pixel width needed to show column C's sampled content + header without truncation
 	bool isToBeDeleted(int R, int C);					// checks wether (R,C) is within deletionHighlight
 	
 	

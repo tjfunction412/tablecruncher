@@ -76,6 +76,20 @@ int CsvGrid::handle(int event) {
 
 	switch (event) {
 		case FL_KEYBOARD:							// key press in table?
+			// Column auto-fit accelerators are caught here (not via the menu bar) so they fire
+			// reliably whenever the grid has focus, independent of Fl_Menu_Bar's focus/mouse-
+			// sensitive FL_SHORTCUT delivery. Checked before the type-to-edit branch below so a
+			// held Ctrl+Shift+C/F can never leak through and start editing a cell.
+			if( ( Fl::event_key() == 'c' || Fl::event_key() == 'C' ) && Fl::event_command() && Fl::event_shift() && !Fl::event_alt() ) {
+				// Ctrl/Cmd+Shift+C => Fit Columns to Window
+				app.arrangeColumnsCB(NULL, NULL);
+				return(1);
+			}
+			if( ( Fl::event_key() == 'f' || Fl::event_key() == 'F' ) && Fl::event_command() && Fl::event_shift() && !Fl::event_alt() ) {
+				// Ctrl/Cmd+Shift+F => Fit Columns to Content
+				app.fitColumnsToContentCB(NULL, NULL);
+				return(1);
+			}
 			if( Fl::event_key() == FL_Tab && !Fl::event_command() && !Fl::event_ctrl() && !Fl::event_alt() ) {
 				// TAB
 				doneEditing();
@@ -376,6 +390,15 @@ void CsvGrid::event_callback2() {
 	switch ( context ) {
 		case CONTEXT_COL_HEADER:
 			switch(event) {
+				case FL_PUSH:
+					// Fl_Table dispatches the column-header callback on PUSH and suppresses it on
+					// the RELEASE of a double-click, so the double-click auto-fit gesture has to be
+					// detected here rather than on FL_RELEASE (where event_clicks() never arrives).
+					if( Fl::event_button() == FL_LEFT_MOUSE && Fl::event_clicks() && !Fl::event_command() && !Fl::event_shift() && !Fl::event_ctrl() && !Fl::event_alt() ) {
+						// Col Header Double-Left_Click => fit this column to its content
+						autofitColumn(C);
+					}
+				break;
 				case FL_RELEASE:
 					DEBUG_PRINTF(".... CONTEXT_COL_HEADER > FL_RELEASE\n");
 					if( Fl::event_button() == FL_RIGHT_MOUSE && !Fl::event_command() && !Fl::event_shift() && !Fl::event_ctrl() && !Fl::event_alt() ) {
@@ -604,6 +627,60 @@ void CsvGrid::updateSelection(int row_top, int col_left, int row_bottom, int col
 int CsvGrid::innerWidth() {
 	DEBUG_PRINTF("#### CsvGrid::defaultFont\n");
     return this->tiw;
+}
+
+
+/**
+ * \brief Computes the pixel width needed to show column C without truncating its content.
+ *
+ * Measures the column's (bold) header label plus the actual pixel width of each cell in the
+ * first TCRUNCHER_MAX_PROBE_ROWS_AUTOFIT rows, using the same fonts the grid draws with. The
+ * probe is bounded so this stays fast on very large files (a value in an unprobed row can still
+ * overflow). The result is padded and clamped to [MIN, MAX] so one long cell can't create a
+ * runaway-wide column.
+ */
+int CsvGrid::autofitWidth(int C) {
+	int textWidth = 0, textHeight = 0, best = 0;
+
+	// Header is drawn bold, so measure it with the header font.
+	fl_font(app.getCustomFont(CsvApplication::FontUsage::COL_HEADER), text_font_size);
+	fl_measure(dataTable->getHeaderCell(C, false).c_str(), textWidth, textHeight);
+	best = textWidth;
+
+	// Cells are drawn with the normal text font.
+	fl_font(app.getCustomFont(CsvApplication::FontUsage::TEXT), text_font_size);
+	table_index_t probe_rows = dataTable->getNumberRows();
+	if( TCRUNCHER_MAX_PROBE_ROWS_AUTOFIT > 0 )
+		probe_rows = std::min(probe_rows, (table_index_t)TCRUNCHER_MAX_PROBE_ROWS_AUTOFIT);
+	for( table_index_t r = 0; r < probe_rows; ++r ) {
+		textWidth = 0; textHeight = 0;
+		fl_measure(dataTable->getCell(r, C).c_str(), textWidth, textHeight);
+		if( textWidth > best )
+			best = textWidth;
+	}
+
+	best += TCRUNCHER_AUTOFIT_PADDING;
+	best = std::max(best, TCRUNCHER_AUTOFIT_MIN_COL_WIDTH);
+	best = std::min(best, TCRUNCHER_AUTOFIT_MAX_COL_WIDTH);
+	return best;
+}
+
+
+void CsvGrid::autofitColumn(int C) {
+	DEBUG_PRINTF("#### CsvGrid::autofitColumn\n");
+	if( C < 0 || C >= (int)dataTable->getNumberCols() )
+		return;
+	col_width(C, autofitWidth(C));
+	redraw();
+}
+
+
+void CsvGrid::autofitAllColumns() {
+	DEBUG_PRINTF("#### CsvGrid::autofitAllColumns\n");
+	table_index_t num_cols = dataTable->getNumberCols();
+	for( table_index_t c = 0; c < num_cols; ++c )
+		col_width((int)c, autofitWidth((int)c));
+	redraw();
 }
 
 

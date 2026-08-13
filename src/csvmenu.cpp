@@ -99,7 +99,8 @@ void CsvMenu::init() {
 	add("&Macro/&Execute Macro ...", FL_COMMAND + 'e', MyMenuCallback, 0);
 
 	add("&View/&Switch Header Row", FL_COMMAND + FL_SHIFT + 'h', MyMenuCallback, 0, FL_MENU_DIVIDER);
-	add("&View/&Arrange Columns", FL_COMMAND + FL_SHIFT + 'c', MyMenuCallback, 0, FL_MENU_DIVIDER);
+	add("&View/Fit Columns to &Window", FL_COMMAND + FL_SHIFT + 'c', MyMenuCallback, 0);
+	add("&View/Fit Columns to &Content", FL_COMMAND + FL_SHIFT + 'f', MyMenuCallback, 0, FL_MENU_DIVIDER);
 	add("&View/&Jump to Cell ...", FL_COMMAND + 'l', MyMenuCallback, 0);
 	add("&View/&Jump to Previous Flagged Row ...", FL_COMMAND + FL_SHIFT + 'j', MyMenuCallback, 0);
 	add("&View/&Jump to Next Flagged Row ...", FL_COMMAND + 'j', MyMenuCallback, 0, FL_MENU_DIVIDER);
@@ -273,8 +274,10 @@ void CsvMenu::MyMenuCallback(Fl_Widget *w, void *data) {
 		app.executeMacro();
 	} else if( strcmp(item->label(), "&Switch Header Row") == 0 ) {
 		app.switchHeaderRowCB(NULL, NULL);
-	} else if( strcmp(item->label(), "&Arrange Columns") == 0 ) {
+	} else if( strcmp(item->label(), "Fit Columns to &Window") == 0 ) {
 		app.arrangeColumnsCB(NULL, NULL);
+	} else if( strcmp(item->label(), "Fit Columns to &Content") == 0 ) {
+		app.fitColumnsToContentCB(NULL, NULL);
 	} else if( strcmp(item->label(), "&Jump to Cell ...") == 0 ) {
 		app.jumpToRow();
 	} else if( strcmp(item->label(), "&Jump to Previous Flagged Row ...") == 0 ) {

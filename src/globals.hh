@@ -80,6 +80,10 @@ const int TCRUNCHER_MAX_WINDOWS = 10;
 const int TCRUNCHER_NUM_UTF8_TEST_BYTES = 200 * 1024 * 1024;		// how many bytes are used to test for a valid UTF8 encoding
 const int TCRUNCHER_MAX_PREVIEW_ROWS = 20;							// how many rows should be shown in preview while opening
 const int TCRUNCHER_MAX_PROBE_ROWS_ARRANGE_COLS = 10000;			// maximum number of rows to probe for automatic column arrangement
+const int TCRUNCHER_MAX_PROBE_ROWS_AUTOFIT = 10000;					// maximum number of rows to sample when auto-fitting a column to its content
+const int TCRUNCHER_AUTOFIT_MIN_COL_WIDTH = 30;						// never shrink an auto-fitted column below this (pixels)
+const int TCRUNCHER_AUTOFIT_MAX_COL_WIDTH = 600;					// never grow an auto-fitted column beyond this, so one long cell can't create a monster column (pixels)
+const int TCRUNCHER_AUTOFIT_PADDING = 8;							// pixels added to the widest measured text (cells draw with a 3px inset each side)
 
 const int TCRUNCHER_PATH_MAX_LENGTH = 2000;
 const int TCRUNCHER_PREF_VALUE_MAX_LENGTH = 5000;
